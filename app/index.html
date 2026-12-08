@@ -20,6 +20,7 @@
     <header class="shelf-header">
       <h1>本棚</h1>
       <span id="storage" class="storage"></span>
+      <button id="lock-settings" class="btn" aria-label="ロック設定">🔒</button>
       <button id="edit-toggle" class="btn">編集</button>
       <label id="import-btn" class="btn primary">
         取り込み
@@ -65,6 +66,29 @@
     <button id="menu-delete" class="btn block danger">削除</button>
     <button id="menu-cancel" class="btn block">キャンセル</button>
   </dialog>
+
+  <!-- ロック設定 -->
+  <dialog id="lock-menu" class="sheet">
+    <p class="sheet-title">ロック</p>
+    <p id="lock-state" class="sheet-note"></p>
+    <div id="lock-actions"></div>
+    <button id="lock-menu-close" class="btn block">閉じる</button>
+  </dialog>
+
+  <!-- ロック画面 -->
+  <div id="lock" class="lock" hidden>
+    <div class="lock-box">
+      <div class="lock-icon">🔒</div>
+      <p id="lock-msg" class="lock-msg"></p>
+      <div id="lock-dots" class="lock-dots"></div>
+      <div id="lock-keys" class="lock-keys"></div>
+      <div class="lock-links">
+        <button id="lock-touchid" class="btn" hidden>Touch IDで解除</button>
+        <button id="lock-cancel" class="btn" hidden>キャンセル</button>
+        <button id="lock-forgot" class="link" hidden>パスコードを忘れた場合</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="js/app.js"></script>
 </body>

@@ -38,6 +38,12 @@ function result(req) {
   });
 }
 
+export async function closeDb() {
+  if (!dbPromise) return;
+  (await dbPromise).close();
+  dbPromise = null;
+}
+
 export async function getAllBooks() {
   const db = await open();
   return result(db.transaction('books').objectStore('books').getAll());

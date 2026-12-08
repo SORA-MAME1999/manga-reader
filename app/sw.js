@@ -1,5 +1,5 @@
 // Caches the app shell so it opens offline. Bump VERSION when files change.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `manga-reader-${VERSION}`;
 const FILES = [
   './',
@@ -9,6 +9,8 @@ const FILES = [
   './js/app.js',
   './js/db.js',
   './js/import.js',
+  './js/lock.js',
+  './js/settings.js',
   './js/reader.js',
   './js/shelf.js',
   './js/zip.js',
