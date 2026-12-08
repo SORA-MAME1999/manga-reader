@@ -4,7 +4,7 @@ import { importZip, makeThumbnail } from './import.js';
 
 const $ = (id) => document.getElementById(id);
 // shown on the shelf so we can tell which version the iPad is actually running; keep equal to sw.js VERSION
-const APP_VERSION = 'v6';
+const APP_VERSION = 'v7';
 let onOpen = () => {};
 let menuBook = null;
 let editing = false;

@@ -218,3 +218,7 @@ html, body {
 .lock-links { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 22px; }
 .link { border: none; background: none; color: var(--sub); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 .btn[hidden] { display: none; }
+
+/* black cover while the app is in the background, so the app switcher shows nothing */
+.privacy { position: fixed; inset: 0; z-index: 200; background: #000; }
+.privacy[hidden] { display: none; }
