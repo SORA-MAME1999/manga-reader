@@ -1,9 +1,8 @@
 // Shelf: cover grid, progress, import, long-press menu.
-import { getAllBooks, updateBook, deleteBook } from './db.js';
-import { importZip } from './import.js';
+import { getAllBooks, updateBook, deleteBook, getPage } from './db.js';
+import { importZip, makeThumbnail } from './import.js';
 
 const $ = (id) => document.getElementById(id);
-let coverUrls = [];
 let onOpen = () => {};
 let menuBook = null;
 let editing = false;
@@ -116,31 +115,43 @@ async function renderStorage() {
   }
 }
 
-export async function renderShelf() {
-  coverUrls.forEach((u) => URL.revokeObjectURL(u));
-  coverUrls = [];
+// Covers are data URL strings. Older versions stored a Blob; convert (or rebuild from page 1) once.
+async function ensureCover(book) {
+  if (typeof book.cover === 'string') return book.cover;
+  let url = null;
+  try { if (book.cover) url = await makeThumbnail(new Blob([await book.cover.arrayBuffer()], { type: book.cover.type })); } catch { /* broken */ }
+  if (!url) {
+    try { const p = await getPage(book.id, 0); if (p) url = await makeThumbnail(p); } catch { /* broken */ }
+  }
+  if (url) { book.cover = url; updateBook(book.id, { cover: url }); }
+  return url;
+}
 
+let renderToken = 0;
+
+export async function renderShelf() {
+  const token = ++renderToken;
   const books = (await getAllBooks()).sort(
     (a, b) => (b.lastReadAt || b.addedAt) - (a.lastReadAt || a.addedAt),
   );
+  const covers = await Promise.all(books.map(ensureCover));
+  if (token !== renderToken) return; // a newer render started meanwhile
   const list = $('books');
   list.textContent = '';
   $('empty').hidden = books.length > 0;
   shownIds = books.map((b) => b.id);
   $('edit-toggle').hidden = books.length === 0 && !editing;
 
-  for (const book of books) {
+  for (const [n, book] of books.entries()) {
     const li = document.createElement('li');
     li.className = 'book';
     li.dataset.id = book.id;
 
     const cover = document.createElement('div');
     cover.className = 'cover';
-    if (book.cover) {
+    if (covers[n]) {
       const img = document.createElement('img');
-      const url = URL.createObjectURL(book.cover);
-      coverUrls.push(url);
-      img.src = url;
+      img.src = covers[n];
       img.alt = '';
       cover.appendChild(img);
     }

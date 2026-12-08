@@ -135,7 +135,9 @@ html, body {
 /* ---------- reader ---------- */
 #reader { position: fixed; inset: 0; background: #000; touch-action: none; }
 .stage {
-  position: absolute; inset: 0;
+  /* keep pages out of the status bar area, where iPadOS blurs the content */
+  position: absolute; left: 0; right: 0;
+  top: var(--top-safe); bottom: env(safe-area-inset-bottom, 0px);
   display: flex; align-items: center; justify-content: center;
 }
 .stage.rtl { flex-direction: row-reverse; }

@@ -70,17 +70,24 @@ export async function updateBook(id, patch) {
   return done(tx);
 }
 
+// Pages are stored as raw bytes (ArrayBuffer), not Blob: on iPad, Blobs read back from
+// IndexedDB sometimes fail to display, so every read builds a fresh in-memory Blob.
 export async function putPage(bookId, index, blob) {
+  const buf = await blob.arrayBuffer();
   const db = await open();
   const tx = db.transaction('pages', 'readwrite');
-  tx.objectStore('pages').put({ bookId, index, blob });
+  tx.objectStore('pages').put({ bookId, index, buf, type: blob.type });
   return done(tx);
 }
 
 export async function getPage(bookId, index) {
   const db = await open();
   const rec = await result(db.transaction('pages').objectStore('pages').get([bookId, index]));
-  return rec ? rec.blob : null;
+  if (!rec) return null;
+  if (rec.buf) return new Blob([rec.buf], { type: rec.type || '' });
+  // pages saved by older versions hold a Blob
+  if (rec.blob) return new Blob([await rec.blob.arrayBuffer()], { type: rec.blob.type });
+  return null;
 }
 
 export async function deleteBook(id) {

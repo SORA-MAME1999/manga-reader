@@ -19,7 +19,8 @@ function newId() {
     Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
 
-async function makeThumbnail(blob, width = 360) {
+/** Returns the cover thumbnail as a data URL string (kept as text so it never depends on a Blob URL). */
+export async function makeThumbnail(blob, width = 360) {
   const bmp = await createImageBitmap(blob);
   const scale = Math.min(1, width / bmp.width);
   const canvas = document.createElement('canvas');
@@ -27,7 +28,7 @@ async function makeThumbnail(blob, width = 360) {
   canvas.height = Math.round(bmp.height * scale);
   canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
   bmp.close && bmp.close();
-  return new Promise((resolve) => canvas.toBlob((b) => resolve(b || blob), 'image/jpeg', 0.8));
+  return canvas.toDataURL('image/jpeg', 0.8);
 }
 
 /**
@@ -46,7 +47,7 @@ export async function importZip(file, onProgress = () => {}) {
     for (let i = 0; i < entries.length; i++) {
       const blob = await extractEntry(file, entries[i], imageType(entries[i].name));
       await putPage(id, i, blob);
-      if (i === 0) cover = await makeThumbnail(blob).catch(() => blob);
+      if (i === 0) cover = await makeThumbnail(blob).catch(() => null);
       onProgress(i + 1, entries.length);
     }
     const book = {
