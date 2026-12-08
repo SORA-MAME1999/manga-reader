@@ -7,6 +7,13 @@
   --danger: #ff453a;
   --line: rgba(255, 255, 255, 0.12);
   color-scheme: dark;
+  /* space kept clear under the iPad status bar (time / Wi-Fi) */
+  --top-safe: env(safe-area-inset-top, 0px);
+}
+/* home-screen app: the status bar overlays the page and iPadOS blurs the area
+   below it, so keep a wider margin than the reported safe area */
+@media (display-mode: standalone) {
+  :root { --top-safe: calc(max(env(safe-area-inset-top, 0px), 24px) + 20px); }
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -46,7 +53,7 @@ html, body {
 /* ---------- shelf ---------- */
 #shelf {
   min-height: 100%;
-  padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 20px)
+  padding: calc(var(--top-safe) + 12px) calc(env(safe-area-inset-right) + 20px)
            calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 20px);
 }
 .shelf-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -151,7 +158,7 @@ html, body {
 }
 .bar.top {
   top: 0; display: flex; align-items: center; gap: 14px;
-  padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: 8px;
+  padding-top: calc(var(--top-safe) + 8px); padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
 .bar.top .title { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
