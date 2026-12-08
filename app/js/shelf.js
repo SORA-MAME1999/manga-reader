@@ -3,6 +3,8 @@ import { getAllBooks, updateBook, deleteBook, getPage } from './db.js';
 import { importZip, makeThumbnail } from './import.js';
 
 const $ = (id) => document.getElementById(id);
+// shown on the shelf so we can tell which version the iPad is actually running; keep equal to sw.js VERSION
+const APP_VERSION = 'v6';
 let onOpen = () => {};
 let menuBook = null;
 let editing = false;
@@ -109,9 +111,9 @@ function formatBytes(n) {
 async function renderStorage() {
   try {
     const { usage } = await navigator.storage.estimate();
-    $('storage').textContent = `使用中 ${formatBytes(usage || 0)}`;
+    $('storage').textContent = `使用中 ${formatBytes(usage || 0)} · ${APP_VERSION}`;
   } catch {
-    $('storage').textContent = '';
+    $('storage').textContent = APP_VERSION;
   }
 }
 

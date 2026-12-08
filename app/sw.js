@@ -1,5 +1,5 @@
-// Caches the app shell so it opens offline. Bump VERSION when files change.
-const VERSION = 'v5';
+﻿// Caches the app shell so it opens offline. Bump VERSION when files change.
+const VERSION = 'v6';
 const CACHE = `manga-reader-${VERSION}`;
 const FILES = [
   './',
@@ -20,7 +20,10 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache. GitHub Pages sends max-age=600, so without
+  // it a new version could store the previous version's files for up to 10 minutes.
+  const requests = FILES.map((f) => new Request(f, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

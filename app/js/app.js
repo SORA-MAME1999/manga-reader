@@ -13,7 +13,12 @@ if ('serviceWorker' in navigator) {
       if (!reloaded) { reloaded = true; location.reload(); }
     });
   }
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    // a home-screen app is often resumed rather than reopened: check for updates on resume too
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  }).catch(() => {});
 }
 
 initShelf(async (id) => {

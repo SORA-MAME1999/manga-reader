@@ -9,4 +9,5 @@
 ## 開発
 - アイコンとテスト用zipの生成: `python tools/make_assets.py`
 - ローカル確認: `python -m http.server 8765 --directory app`
-- `app/` のファイルを変えたら `app/sw.js` の `VERSION` を上げる(キャッシュ更新のため)
+- `app/` のファイルを変えたら `app/sw.js` の `VERSION` と `app/js/shelf.js` の `APP_VERSION` を同じ値に上げる(キャッシュ更新と、本棚右上の版表示のため)
+- GitHub Pages と同じキャッシュ条件(max-age=600)で確認: `python tools/serve_like_pages.py 8766 app`
