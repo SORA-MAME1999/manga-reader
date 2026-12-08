@@ -20,11 +20,17 @@
     <header class="shelf-header">
       <h1>本棚</h1>
       <span id="storage" class="storage"></span>
-      <label class="btn primary">
+      <button id="edit-toggle" class="btn">編集</button>
+      <label id="import-btn" class="btn primary">
         取り込み
         <input id="file-input" type="file" accept=".zip,application/zip,application/x-zip-compressed" multiple hidden>
       </label>
     </header>
+    <div id="edit-bar" class="edit-bar" hidden>
+      <span id="edit-count">削除する本をタップして選んでください</span>
+      <button id="select-all" class="btn">すべて選択</button>
+      <button id="delete-selected" class="btn danger" disabled>削除</button>
+    </div>
     <div id="import-status" class="import-status" hidden></div>
     <div id="empty" class="empty" hidden>
       <p>まだ本がありません</p>

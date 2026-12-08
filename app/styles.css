@@ -100,6 +100,31 @@ html, body {
 .book .count { font-size: 11px; color: var(--sub); font-variant-numeric: tabular-nums; }
 .book.pressing .cover { transform: scale(0.96); transition: transform 0.15s; }
 
+/* ---------- edit mode ---------- */
+.btn:disabled { opacity: 0.35; }
+.edit-bar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; margin-bottom: 16px;
+}
+.edit-bar[hidden] { display: none; }
+.edit-bar span { flex: 1; font-size: 14px; color: var(--sub); }
+.check {
+  position: absolute; top: 6px; right: 6px;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid #fff; background: rgba(0, 0, 0, 0.35);
+  display: none; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; color: #fff;
+}
+.editing .check { display: flex; }
+.editing .book .cover { opacity: 0.75; }
+.book.selected .cover { opacity: 1; outline: 3px solid var(--danger); outline-offset: 2px; }
+.book.selected .check { background: var(--danger); border-color: var(--danger); }
+.book.selected .check::after { content: "✓"; }
+
 /* ---------- reader ---------- */
 #reader { position: fixed; inset: 0; background: #000; touch-action: none; }
 .stage {

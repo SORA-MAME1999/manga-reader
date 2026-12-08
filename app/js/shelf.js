@@ -6,9 +6,24 @@ const $ = (id) => document.getElementById(id);
 let coverUrls = [];
 let onOpen = () => {};
 let menuBook = null;
+let editing = false;
+let selected = new Set();
+let shownIds = [];
 
 export function initShelf(openBook) {
   onOpen = openBook;
+  $('edit-toggle').addEventListener('click', () => setEditing(!editing));
+  $('select-all').addEventListener('click', () => {
+    selected = selected.size === shownIds.length ? new Set() : new Set(shownIds);
+    syncSelection();
+  });
+  $('delete-selected').addEventListener('click', async () => {
+    const n = selected.size;
+    if (n === 0) return;
+    if (!confirm(`選択した ${n} 冊を削除します。元に戻せません。`)) return;
+    for (const id of selected) await deleteBook(id);
+    setEditing(false);
+  });
   $('file-input').addEventListener('change', onFiles);
   $('menu-cancel').addEventListener('click', () => $('book-menu').close());
   $('menu-dir').addEventListener('click', async () => {
@@ -23,6 +38,28 @@ export function initShelf(openBook) {
     $('book-menu').close();
     renderShelf();
   });
+}
+
+function setEditing(on) {
+  editing = on;
+  selected = new Set();
+  $('shelf').classList.toggle('editing', on);
+  $('edit-toggle').textContent = on ? '完了' : '編集';
+  $('edit-toggle').classList.toggle('primary', on);
+  $('import-btn').hidden = on;
+  $('edit-bar').hidden = !on;
+  renderShelf();
+}
+
+function syncSelection() {
+  for (const li of $('books').children) {
+    li.classList.toggle('selected', selected.has(li.dataset.id));
+  }
+  const n = selected.size;
+  $('edit-count').textContent = n ? `${n} 冊を選択中` : '削除する本をタップして選んでください';
+  $('delete-selected').disabled = n === 0;
+  $('delete-selected').textContent = n ? `削除(${n})` : '削除';
+  $('select-all').textContent = n && n === shownIds.length ? '選択を解除' : 'すべて選択';
 }
 
 async function onFiles(ev) {
@@ -89,10 +126,13 @@ export async function renderShelf() {
   const list = $('books');
   list.textContent = '';
   $('empty').hidden = books.length > 0;
+  shownIds = books.map((b) => b.id);
+  $('edit-toggle').hidden = books.length === 0 && !editing;
 
   for (const book of books) {
     const li = document.createElement('li');
     li.className = 'book';
+    li.dataset.id = book.id;
 
     const cover = document.createElement('div');
     cover.className = 'cover';
@@ -110,6 +150,9 @@ export async function renderShelf() {
       badge.textContent = '左→右';
       cover.appendChild(badge);
     }
+    const check = document.createElement('span');
+    check.className = 'check';
+    cover.appendChild(check);
 
     const name = document.createElement('div');
     name.className = 'name';
@@ -128,6 +171,7 @@ export async function renderShelf() {
     attachPress(li, book);
     list.appendChild(li);
   }
+  if (editing) syncSelection();
   renderStorage();
 }
 
@@ -139,7 +183,13 @@ function attachPress(el, book) {
   let sy = 0;
   const cancel = () => { clearTimeout(timer); timer = null; el.classList.remove('pressing'); };
 
+  el.addEventListener('click', () => {
+    if (!editing) return;
+    if (selected.has(book.id)) selected.delete(book.id); else selected.add(book.id);
+    syncSelection();
+  });
   el.addEventListener('pointerdown', (e) => {
+    if (editing) return;
     longPressed = false;
     sx = e.clientX; sy = e.clientY;
     el.classList.add('pressing');
